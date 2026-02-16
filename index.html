@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Details</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<h2>Student Details</h2>
+
+<div class="controls">
+    <button id="showBtn">Show Student Details</button>
+    <input type="text" id="searchInput" placeholder="Search by name">
+</div>
+
+<div id="studentContainer"></div>
+
+<!-- MODAL -->
+<div id="studentModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    let allStudents = [];
+
+    $("#showBtn").click(function () {
+
+        $.ajax({
+            url: "students.json",
+            method: "GET",
+            dataType: "json",
+            success: function (data) {
+                allStudents = data;
+                renderStudents(allStudents);
+            },
+            error: function () {
+                alert("Error loading JSON file.");
+            }
+        });
+    });
+
+    function renderStudents(data) {
+
+        let output = "";
+
+        data.forEach(function (student, index) {
+
+            output += `
+                <div class="card" data-index="${index}">
+                    <img src="${student.image}" class="profile-img">
+                    <div class="card-header">
+                        <h3>${student.name}</h3>
+                        <span class="badge">Sem ${student.semester}</span>
+                    </div>
+                    <p><strong>ID:</strong> ${student.id}</p>
+                </div>
+            `;
+        });
+
+        $("#studentContainer").html(output);
+    }
+
+    $("#searchInput").on("keyup", function () {
+
+        let value = $(this).val().toLowerCase();
+
+        let filtered = allStudents.filter(student =>
+            student.name.toLowerCase().includes(value)
+        );
+
+        renderStudents(filtered);
+    });
+
+    $(document).on("click", ".card", function () {
+
+        let index = $(this).data("index");
+        let student = allStudents[index];
+
+        let modalContent = `
+            <img src="${student.image}" class="modal-img">
+            <h2>${student.name}</h2>
+            <p><strong>ID:</strong> ${student.id}</p>
+            <p><strong>Semester:</strong> ${student.semester}</p>
+            <p><strong>Subjects:</strong> ${student.subjects.join(", ")}</p>
+            <p><strong>Contact:</strong> ${student.contact}</p>
+            <p><strong>Email:</strong> ${student.email}</p>
+        `;
+
+        $("#modalBody").html(modalContent);
+        $("#studentModal").fadeIn();
+    });
+
+    $(".close").click(function () {
+        $("#studentModal").fadeOut();
+    });
+
+    $(window).click(function (e) {
+        if ($(e.target).is("#studentModal")) {
+            $("#studentModal").fadeOut();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
